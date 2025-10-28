@@ -17,6 +17,17 @@ For a release build
 cargo run --release
 ```
 
+## Roadmap
+
+- Sleep during off time in each frame
+- Adjust brightness
+
+## References
+
+- Quick reference for the RP2: https://docs.micropython.org/en/latest/rp2/quickref.html
+- Raspberry Pi Pico Python SDK: https://datasheets.raspberrypi.com/pico/raspberry-pi-pico-python-sdk.pdf
+- RP2040 Datasheet: https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf
+
 ## License
 
 The contents of this repository are dual-licensed under the _MIT OR Apache

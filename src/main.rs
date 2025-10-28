@@ -9,7 +9,11 @@ include!(concat!(env!("OUT_DIR"), "/build_time.rs"));
 
 use bsp::{
     entry,
-    hal::gpio::{DynPinId, FunctionSio, Pin, PullDown, SioOutput},
+    hal::{
+        gpio::{DynPinId, FunctionSio, Pin, PullDown, SioOutput},
+        rtc::DateTimeFilter,
+        // timer::{self, Alarm},
+    },
 };
 use defmt::*;
 use defmt_rtt as _;
@@ -76,8 +80,12 @@ fn main() -> ! {
         second: BUILD_TIME.second,
     };
 
-    let real_time_clock =
+    // let mut timer = timer::Timer::new(pac.TIMER, &mut pac.RESETS, &clocks);
+    // let alarm0 = timer.alarm_0().unwrap();
+
+    let mut real_time_clock =
         rtc::RealTimeClock::new(pac.RTC, clocks.rtc_clock, &mut pac.RESETS, initial_date).unwrap();
+    real_time_clock.schedule_alarm(DateTimeFilter::default());
 
     let mut delay = cortex_m::delay::Delay::new(core.SYST, clocks.system_clock.freq().to_Hz());
 
@@ -112,12 +120,12 @@ fn main() -> ! {
         pins.gpio12.into_push_pull_output().into_dyn_pin(),
     ];
 
-    // Columns are pins 19-22
+    // Columns are pins 18-21
     let mut col_pins = [
+        pins.gpio18.into_push_pull_output().into_dyn_pin(),
         pins.gpio19.into_push_pull_output().into_dyn_pin(),
         pins.gpio20.into_push_pull_output().into_dyn_pin(),
         pins.gpio21.into_push_pull_output().into_dyn_pin(),
-        pins.gpio22.into_push_pull_output().into_dyn_pin(),
     ];
 
     // now_digits is a 4-digit representation of the current time written to in the
@@ -126,18 +134,14 @@ fn main() -> ! {
 
     loop {
         let now = real_time_clock.now().unwrap();
+        /*
         now_digits[0] = now.hour as usize / 10;
         now_digits[1] = now.hour as usize % 10;
         now_digits[2] = now.minute as usize / 10;
         now_digits[3] = now.minute as usize % 10;
+        */
 
-        info!("on!");
-        led_pin.set_high().unwrap();
-        delay.delay_ms(500);
-        info!("off!");
-        led_pin.set_low().unwrap();
-        delay.delay_ms(500);
-
+        /*
         // TODO: print multiple digits
         // for (k, channel) in channels.iter().enumerate() {
         let k: usize = 0;
@@ -145,6 +149,23 @@ fn main() -> ! {
 
         if let Some(digit) = digit::DIGITS.get(char_for_digit) {
             print_digit(digit, &mut row_pins, &mut col_pins, &mut delay, 100, 0.1);
+        }
+        */
+
+        for (j, col) in col_pins.iter_mut().enumerate() {
+            col.set_high().unwrap();
+            row_pins[0].set_high().unwrap();
+            for (i, row) in row_pins.iter_mut().enumerate() {
+                if i == 0 {
+                    continue;
+                }
+                row.set_high().unwrap();
+                delay.delay_ms(1);
+                row.set_low().unwrap();
+                delay.delay_ms(100);
+            }
+            row_pins[0].set_low().unwrap();
+            col.set_low().unwrap();
         }
     }
 }
